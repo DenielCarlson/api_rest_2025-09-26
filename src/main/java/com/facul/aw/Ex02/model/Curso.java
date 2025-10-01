@@ -12,13 +12,15 @@ public class Curso {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String nome;
+    private Integer cargaHoraria;
 
     Curso(){
     }
 
-    Curso(Long id, String nome){
+    Curso(Long id, String nome, Integer cargaHoraria){
         this.id = id;
         this.nome = nome;
+        this.cargaHoraria = cargaHoraria;
     }
 
     public Long getId() {
@@ -31,5 +33,13 @@ public class Curso {
 
     public void setNome(String nome) {
         this.nome = nome;
+    }
+
+    public Integer getCargaHoraria() {
+        return cargaHoraria;
+    }
+
+    public void setCargaHoraria(Integer cargaHoraria) {
+        this.cargaHoraria = cargaHoraria;
     }
 }

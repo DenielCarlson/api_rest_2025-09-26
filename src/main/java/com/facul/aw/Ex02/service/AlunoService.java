@@ -4,7 +4,7 @@ import com.facul.aw.Ex02.model.Aluno;
 import com.facul.aw.Ex02.model.Curso;
 import com.facul.aw.Ex02.repository.AlunoRepository;
 import com.facul.aw.Ex02.repository.CursoRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -13,11 +13,14 @@ import java.util.Optional;
 @Service
 public class AlunoService {
 
-    @Autowired
-    private AlunoRepository alunoRepository;
+    private final AlunoRepository alunoRepository;
+    private final CursoRepository cursoRepository;
 
-    @Autowired
-    private CursoRepository cursoRepository;
+    public AlunoService(AlunoRepository alunoRepository, CursoRepository cursoRepository) {
+        this.alunoRepository = alunoRepository;
+        this.cursoRepository = cursoRepository;
+    }
+
 
     public List<Aluno> findAll() {
         return alunoRepository.findAll();
@@ -30,27 +33,58 @@ public class AlunoService {
     public Aluno save(Aluno aluno) {
         // garante que o curso exista
         if (aluno.getCurso() != null) {
-            Optional<Curso> cursoOptional = cursoRepository.findById(aluno.getCurso().getId());
-            cursoOptional.ifPresent(aluno::setCurso);
+            Curso curso = cursoRepository.findById(aluno.getCurso().getId())
+                    .orElseThrow(() -> new EntityNotFoundException("Curso não encontrado"));
+            aluno.setCurso(curso);
         }
         return alunoRepository.save(aluno);
     }
 
-    public Optional<Aluno> update(Long id, Aluno alunoAtualizado) {
-        return alunoRepository.findById(id).map(aluno -> {
-            aluno.setName(alunoAtualizado.getName());
-            aluno.setEmail(alunoAtualizado.getEmail());
-            if (alunoAtualizado.getCurso() != null) {
-                Optional<Curso> cursoOptional = cursoRepository.findById(alunoAtualizado.getCurso().getId());
-                cursoOptional.ifPresent(aluno::setCurso);
-            }
-            return alunoRepository.save(aluno);
-        });
+    public Aluno update(Long id, Aluno alunoAtualizado) {
+        Aluno aluno = alunoRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Aluno não encontrado"));
+
+        aluno.setNome(alunoAtualizado.getNome());
+        aluno.setEmail(alunoAtualizado.getEmail());
+
+        if (alunoAtualizado.getCurso() != null) {
+            Curso curso = cursoRepository.findById(alunoAtualizado.getCurso().getId())
+                    .orElseThrow(() -> new EntityNotFoundException("Curso não encontrado"));
+            aluno.setCurso(curso);
+        }
+
+        return alunoRepository.save(aluno);
     }
 
-    public Optional<Aluno> deleteById(Long id) {
-        Optional<Aluno> alunoOptional = alunoRepository.findById(id);
-        alunoOptional.ifPresent(alunoRepository::delete);
-        return alunoOptional;
+    public Aluno deleteById(Long id) {
+        Aluno aluno = alunoRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Aluno não encontrado"));
+        alunoRepository.delete(aluno);
+        return aluno;
+    }
+
+    public List<Aluno> findAtivos() {
+        return alunoRepository.findByAtivoTrue();
+    }
+
+    public List<Aluno> findByCurso(Long cursoId) {
+        Curso curso = cursoRepository.findById(cursoId)
+                .orElseThrow(() -> new EntityNotFoundException("Curso não encontrado"));
+        return alunoRepository.findByCurso(curso);
+    }
+
+    public List<Aluno> findAllOrderByNome() {
+        return alunoRepository.findAllByOrderByNomeAsc();
+    }
+
+    public Aluno alterarCursoAluno(Long alunoId, Long cursoId) {
+        Aluno aluno = alunoRepository.findById(alunoId)
+                .orElseThrow(() -> new RuntimeException("Aluno não encontrado com id " + alunoId));
+
+        Curso curso = cursoRepository.findById(cursoId)
+                .orElseThrow(() -> new RuntimeException("Curso não encontrado com id " + cursoId));
+
+        aluno.setCurso(curso);
+        return alunoRepository.save(aluno);
     }
 }

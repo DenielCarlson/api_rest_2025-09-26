@@ -1,9 +1,14 @@
-HELP.md
+# ----------------------
+# Build
+# ----------------------
 target/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
 
+# ----------------------
+# IDEs
+# ----------------------
 ### STS ###
 .apt_generated
 .classpath
@@ -18,6 +23,7 @@ target/
 *.iws
 *.iml
 *.ipr
+out/
 
 ### NetBeans ###
 /nbproject/private/
@@ -31,3 +37,38 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# ----------------------
+# Sistema Operacional
+# ----------------------
+.DS_Store
+Thumbs.db
+
+# ----------------------
+# Logs
+# ----------------------
+*.log
+logs/
+
+# ----------------------
+# Dependências
+# ----------------------
+/node_modules/
+bower_components/
+
+# ----------------------
+# Configuração sensível
+# ----------------------
+*.keystore
+*.jks
+*.p12
+
+# ----------------------
+# Pacotes compilados
+# ----------------------
+*.jar
+*.war
+*.ear
+*.zip
+*.tar.gz
+*.rar
